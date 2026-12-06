@@ -1,0 +1,26 @@
+import type { Context } from 'grammy';
+import type { SendLatestPostsUseCase } from '../../../application/use-cases/SendLatestPostsUseCase.js';
+import type { ILogger } from '../../../domain/ports/ILogger.js';
+import { BaseCommand } from './Command.js';
+
+export class LatestCommand extends BaseCommand {
+  readonly names = ['latest'];
+  readonly description = 'Envía los últimos N videos de una cuenta.';
+  override readonly usage = '<usuario> [n]';
+  override readonly heavy = true;
+
+  constructor(private readonly latest: SendLatestPostsUseCase, logger: ILogger) {
+    super(logger);
+  }
+
+  async execute(ctx: Context, args: string): Promise<void> {
+    const [target, n] = this.splitArgs(args);
+    if (!target) return this.replyUsage(ctx);
+    const count = Number.parseInt(n ?? '3', 10) || 3;
+
+    await this.withStatus(ctx, `⏳ Descargando los últimos ${count} posts de ${target}…`, async () => {
+      const { sent, failed } = await this.latest.execute({ target, count, chatId: ctx.chat!.id });
+      return failed > 0 ? `✅ Enviados ${sent}, fallidos ${failed}.` : undefined;
+    });
+  }
+}
