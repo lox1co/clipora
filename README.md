@@ -51,6 +51,16 @@ Node.js 24 · TypeScript · grammY · yt-dlp · gallery-dl · ffmpeg · PostgreS
 
 En los slideshows, yt-dlp y gallery-dl solo obtienen la imagen fija. Para enviar las fotos animadas como MP4 el bot usa la API pública de [tikwm](https://www.tikwm.com) (`TIKWM_API_URL`): el álbum mezcla videos y fotos en su orden original, seguido de la música. Esa API recibe el enlace del post; si prefieres no usarla, deja `TIKWM_API_URL` vacío y se usará gallery-dl (solo imágenes fijas).
 
+### Calidad original de las imágenes
+
+Telegram recomprime todo lo que se envía como *foto* (JPEG, ~2560 px máx.), pero no los *documentos*. Por eso un slideshow se envía en tres partes:
+
+1. **Vista previa**: álbum con las fotos animadas (MP4, que Telegram no recodifica) y las fotos, en orden y con la descripción.
+2. **Originales**: todas las imágenes fijas como documentos, idénticas byte a byte a las de TikTok (incluida la versión fija de cada foto animada).
+3. **Música** del post.
+
+Se usan álbumes (hasta 10 por mensaje) porque enviar cada archivo por separado no mejora la calidad y llena el chat. Para omitir los originales: `SLIDESHOW_ORIGINALS=false`.
+
 ### Archivos de más de 50 MB
 
 La Bot API oficial limita las subidas a 50 MB. El bot intenta elegir un formato menor y, si hace falta, recomprime con ffmpeg. Para subir hasta 2 GB, despliega un [Local Bot API Server](https://github.com/tdlib/telegram-bot-api) y configura `TELEGRAM_API_ROOT` y `MAX_UPLOAD_MB=2000`.
