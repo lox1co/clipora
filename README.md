@@ -24,6 +24,8 @@ Node.js 24 · TypeScript · grammY · yt-dlp · gallery-dl · ffmpeg · PostgreS
 
 > Tip: responde a un mensaje que contenga un enlace con `/dl` o `/mp3` para descargarlo.
 
+**Variantes como documento**: `/dldoc`, `/mp3doc`, `/audiodoc`, `/ytdoc` y `/latestdoc` hacen lo mismo que su comando base, pero envían los archivos como documentos: llegan idénticos al original, sin la recompresión que Telegram aplica a las fotos y con su nombre de archivo. En slideshows incluyen, por cada slide, el MP4 de la foto animada (si la hay) y su imagen fija, además de la música.
+
 ## Despliegue en Coolify
 
 1. Crea el bot con [@BotFather](https://t.me/BotFather) y copia el token.
