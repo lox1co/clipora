@@ -40,11 +40,11 @@ export class StartCommand extends BaseCommand {
     super(logger);
   }
 
-  async execute(ctx: Context, args: string): Promise<void> {
+  async execute(ctx: Context): Promise<void> {
     if (!this.auth.isAuthorized(ctx)) {
       await this.replyHtml(ctx, `👋 Hola. Tu ID es <code>${ctx.from?.id}</code>. Pide acceso al administrador.`);
       return;
     }
-    await this.help.execute(ctx, args);
+    await this.help.execute(ctx);
   }
 }
