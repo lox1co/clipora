@@ -34,7 +34,11 @@ import { CheckNowCommand } from './infrastructure/telegram/commands/CheckNowComm
 import { InfoCommand } from './infrastructure/telegram/commands/InfoCommand.js';
 import { LatestCommand } from './infrastructure/telegram/commands/LatestCommand.js';
 import { ListCommand } from './infrastructure/telegram/commands/ListCommand.js';
-import { MediaDownloadCommand } from './infrastructure/telegram/commands/MediaDownloadCommand.js';
+import {
+  asDocumentVariant,
+  MediaDownloadCommand,
+  type MediaDownloadCommandConfig,
+} from './infrastructure/telegram/commands/MediaDownloadCommand.js';
 import { NewsCommand } from './infrastructure/telegram/commands/NewsCommand.js';
 import { PauseCommand } from './infrastructure/telegram/commands/PauseCommand.js';
 import { StatsCommand } from './infrastructure/telegram/commands/StatsCommand.js';
@@ -149,46 +153,37 @@ export class Container {
     });
 
     // --- Comandos de Telegram
-    const dl = new MediaDownloadCommand(
-      downloadMedia,
+    // Comandos de descarga: cada uno tiene su variante "...doc" que envía como documento.
+    const downloadConfigs: MediaDownloadCommandConfig[] = [
       { names: ['dl', 'tiktok'], description: 'Descarga un video o fotos (TikTok y más).', format: 'auto', status: '⏳ Descargando…' },
-      logger,
-    );
-    this.bot.useLinkHandler(dl);
+      { names: ['mp3'], description: 'Extrae el audio en MP3 (YouTube, TikTok, …).', format: 'audio', status: '🎵 Extrayendo audio…' },
+      {
+        names: ['audio'],
+        description: 'Descarga solo el sonido de un TikTok.',
+        format: 'audio',
+        status: '🎵 Extrayendo sonido…',
+        accepts: (u) => u.isTikTok,
+        rejectMessage: '❌ /audio es para enlaces de TikTok. Para otros sitios usa /mp3.',
+      },
+      {
+        names: ['yt'],
+        description: 'Descarga un video de YouTube.',
+        format: 'video',
+        status: '⏳ Descargando de YouTube…',
+        accepts: (u) => u.isYouTube,
+        rejectMessage: '❌ Eso no es un enlace de YouTube.',
+      },
+    ];
+    const downloadCommands = downloadConfigs.flatMap((config) => [
+      new MediaDownloadCommand(downloadMedia, config, logger),
+      new MediaDownloadCommand(downloadMedia, asDocumentVariant(config), logger),
+    ]);
+    this.bot.useLinkHandler(downloadCommands[0]!);
     const help = new HelpCommand(() => registry.list(), logger);
     registry.add(
       new StartCommand(auth, help, logger),
       help,
-      dl,
-      new MediaDownloadCommand(
-        downloadMedia,
-        { names: ['mp3'], description: 'Extrae el audio en MP3 (YouTube, TikTok, …).', format: 'audio', status: '🎵 Extrayendo audio…' },
-        logger,
-      ),
-      new MediaDownloadCommand(
-        downloadMedia,
-        {
-          names: ['audio'],
-          description: 'Descarga solo el sonido de un TikTok.',
-          format: 'audio',
-          status: '🎵 Extrayendo sonido…',
-          accepts: (u) => u.isTikTok,
-          rejectMessage: '❌ /audio es para enlaces de TikTok. Para otros sitios usa /mp3.',
-        },
-        logger,
-      ),
-      new MediaDownloadCommand(
-        downloadMedia,
-        {
-          names: ['yt'],
-          description: 'Descarga un video de YouTube.',
-          format: 'video',
-          status: '⏳ Descargando de YouTube…',
-          accepts: (u) => u.isYouTube,
-          rejectMessage: '❌ Eso no es un enlace de YouTube.',
-        },
-        logger,
-      ),
+      ...downloadCommands,
       new NewsCommand(subscribe, targets, env.POLL_INTERVAL_MIN, logger),
       new UnnewsCommand(manage, targets, logger),
       new ListCommand(manage, targets, logger),
@@ -196,7 +191,8 @@ export class Container {
       new PauseCommand(manage, false, logger),
       new CheckNowCommand(this.scheduler, logger),
       new InfoCommand(getInfo, logger),
-      new LatestCommand(latest, logger),
+      new LatestCommand(latest, false, logger),
+      new LatestCommand(latest, true, logger),
       new StatsCommand(getStats, this.queue, logger),
       new IdCommand(logger),
     );
