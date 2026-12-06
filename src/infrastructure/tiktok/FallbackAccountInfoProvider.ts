@@ -1,10 +1,10 @@
 import type { AccountInfo } from '../../domain/entities/AccountInfo.js';
-import { AccountNotFoundError } from '../../domain/errors/AppError.js';
+import { AccountNotFoundError, AccountPrivateError } from '../../domain/errors/AppError.js';
 import type { IAccountInfoProvider } from '../../domain/ports/IAccountInfoProvider.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { TikTokUsername } from '../../domain/value-objects/TikTokUsername.js';
 
-/** Prueba proveedores en orden; AccountNotFound corta la cadena. */
+/** Prueba proveedores en orden; cuenta inexistente o privada corta la cadena. */
 export class FallbackAccountInfoProvider implements IAccountInfoProvider {
   constructor(
     private readonly providers: readonly IAccountInfoProvider[],
@@ -17,7 +17,8 @@ export class FallbackAccountInfoProvider implements IAccountInfoProvider {
       try {
         return await provider.getInfo(username);
       } catch (err) {
-        if (err instanceof AccountNotFoundError) throw err;
+        // Resultados definitivos: no tiene sentido probar otro proveedor.
+        if (err instanceof AccountNotFoundError || err instanceof AccountPrivateError) throw err;
         lastError = err;
         this.logger.warn('Account info provider failed', { provider: provider.constructor.name, error: String(err) });
       }

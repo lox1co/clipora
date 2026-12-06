@@ -1,11 +1,9 @@
 import type { MediaPost } from '../../domain/entities/MediaPost.js';
-import { AccountNotFoundError, ExternalProcessError } from '../../domain/errors/AppError.js';
 import type { IProfileScanner } from '../../domain/ports/IProfileScanner.js';
 import type { TikTokUsername } from '../../domain/value-objects/TikTokUsername.js';
 import type { ToolOptions } from '../downloaders/ToolOptions.js';
 import type { ProcessRunner } from '../process/ProcessRunner.js';
-
-const NOT_FOUND_RE = /(does(n't| not) exist|couldn't find this account|account (is )?private|user not found|status code 10202|10221)/i;
+import { classifyProfileError } from './TikTokErrorClassifier.js';
 
 interface FlatEntry {
   id?: string;
@@ -32,10 +30,7 @@ export class YtDlpProfileScanner implements IProfileScanner {
     try {
       ({ stdout } = await this.runner.run(this.options.binary, args, { timeoutMs: this.options.timeoutMs }));
     } catch (err) {
-      if (err instanceof ExternalProcessError && NOT_FOUND_RE.test(err.stderr)) {
-        throw new AccountNotFoundError(username.value, { cause: err });
-      }
-      throw err;
+      throw classifyProfileError(err, username.value) ?? err;
     }
 
     const data = JSON.parse(stdout) as { entries?: FlatEntry[] };

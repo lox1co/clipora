@@ -4,6 +4,7 @@ import type { IAccountInfoProvider } from '../../domain/ports/IAccountInfoProvid
 import type { TikTokUsername } from '../../domain/value-objects/TikTokUsername.js';
 import type { ToolOptions } from '../downloaders/ToolOptions.js';
 import type { ProcessRunner } from '../process/ProcessRunner.js';
+import { classifyProfileError } from './TikTokErrorClassifier.js';
 
 /** Respaldo: info parcial (nombre visible) a partir del primer video vía yt-dlp. */
 export class YtDlpAccountInfoProvider implements IAccountInfoProvider {
@@ -18,7 +19,12 @@ export class YtDlpAccountInfoProvider implements IAccountInfoProvider {
     if (this.options.proxyUrl) args.push('--proxy', this.options.proxyUrl);
     args.push(...(this.options.extraArgs ?? []), '--', username.profileUrl);
 
-    const { stdout } = await this.runner.run(this.options.binary, args, { timeoutMs: this.options.timeoutMs });
+    let stdout: string;
+    try {
+      ({ stdout } = await this.runner.run(this.options.binary, args, { timeoutMs: this.options.timeoutMs }));
+    } catch (err) {
+      throw classifyProfileError(err, username.value) ?? err;
+    }
     const data = JSON.parse(stdout) as {
       entries?: Array<{ uploader?: string; channel?: string; channel_follower_count?: number }>;
     };
