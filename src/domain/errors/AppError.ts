@@ -66,3 +66,27 @@ export class ChatUnreachableError extends AppError {
     super(`Chat ${chatId} is unreachable`, '❌ No puedo escribir en ese chat. ¿Me añadiste como administrador?', options);
   }
 }
+
+/** La cuenta es privada: solo se puede leer con cookies de una cuenta que la siga. */
+export class AccountPrivateError extends AppError {
+  public readonly code = 'ACCOUNT_PRIVATE';
+  constructor(public readonly username: string, options?: { cause?: unknown }) {
+    super(
+      `TikTok account is private: ${username}`,
+      `🔒 La cuenta @${username} es privada. Solo se puede leer configurando YTDLP_COOKIES_PATH con las cookies de una cuenta de TikTok que la siga.`,
+      options,
+    );
+  }
+}
+
+/** TikTok no devolvió los datos del perfil (privada, inexistente o bloqueo temporal). */
+export class ProfileUnavailableError extends AppError {
+  public readonly code = 'PROFILE_UNAVAILABLE';
+  constructor(public readonly username: string, options?: { cause?: unknown }) {
+    super(
+      `TikTok profile unavailable: ${username}`,
+      `⚠️ TikTok no devolvió el perfil de @${username}. Suele pasar si la cuenta es privada, no existe o bloqueó temporalmente al servidor. Inténtalo más tarde o configura cookies (YTDLP_COOKIES_PATH).`,
+      options,
+    );
+  }
+}
