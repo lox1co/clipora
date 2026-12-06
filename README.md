@@ -1,4 +1,4 @@
-# tikdl
+# Clipora
 
 Bot de Telegram para **descargar videos e imágenes de TikTok**, extraer **MP3 de YouTube** (y de cualquier sitio que soporte yt-dlp) y **vigilar cuentas de TikTok** para recibir automáticamente cada nuevo post, sin límite de cuentas.
 

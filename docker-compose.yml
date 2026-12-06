@@ -8,7 +8,7 @@ services:
       BOT_TOKEN: ${BOT_TOKEN:?BOT_TOKEN es obligatorio}
       ADMIN_IDS: ${ADMIN_IDS:?ADMIN_IDS es obligatorio}
       ALLOWED_CHAT_IDS: ${ALLOWED_CHAT_IDS:-}
-      DATABASE_URL: postgres://tikdl:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/tikdl
+      DATABASE_URL: postgres://clipora:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/clipora
       POLL_INTERVAL_MIN: ${POLL_INTERVAL_MIN:-10}
       WATCH_CONCURRENCY: ${WATCH_CONCURRENCY:-3}
       DOWNLOAD_CONCURRENCY: ${DOWNLOAD_CONCURRENCY:-2}
@@ -31,16 +31,16 @@ services:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: tikdl
+      POSTGRES_USER: clipora
       POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
-      POSTGRES_DB: tikdl
+      POSTGRES_DB: clipora
     volumes:
-      - tikdl-postgres:/var/lib/postgresql
+      - clipora-postgres:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tikdl -d tikdl"]
+      test: ["CMD-SHELL", "pg_isready -U clipora -d clipora"]
       interval: 5s
       timeout: 5s
       retries: 10
 
 volumes:
-  tikdl-postgres:
+  clipora-postgres:

@@ -56,7 +56,7 @@ const EnvSchema = z.object({
   SLIDESHOW_ORIGINALS: bool,
   DOWNLOAD_TIMEOUT_SEC: z.coerce.number().int().positive().default(300),
 
-  TEMP_DIR: z.string().default(path.join(os.tmpdir(), 'tikdl')),
+  TEMP_DIR: z.string().default(path.join(os.tmpdir(), 'clipora')),
   PORT: z.coerce.number().int().positive().default(3000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   NODE_ENV: z.string().default('production'),

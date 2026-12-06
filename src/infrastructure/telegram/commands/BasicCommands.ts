@@ -27,7 +27,7 @@ export class HelpCommand extends BaseCommand {
     );
     await this.replyHtml(
       ctx,
-      `🤖 <b>tikdl</b> — descargas de TikTok, YouTube y más\n\n${lines.join('\n')}\n\n💡 También puedes pegar un enlace directamente en el chat privado.`,
+      `🤖 <b>clipora</b> — descargas de TikTok, YouTube y más\n\n${lines.join('\n')}\n\n💡 También puedes pegar un enlace directamente en el chat privado.`,
     );
   }
 }

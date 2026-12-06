@@ -14,7 +14,7 @@ FROM node:24-trixie-slim
 ENV NODE_ENV=production \
     PATH=/opt/venv/bin:$PATH \
     PIP_PATH=/opt/venv/bin/pip \
-    TEMP_DIR=/tmp/tikdl \
+    TEMP_DIR=/tmp/clipora \
     PORT=3000
 
 # python3 → yt-dlp / gallery-dl · ffmpeg → mezcla y recompresión · tini → señales correctas
