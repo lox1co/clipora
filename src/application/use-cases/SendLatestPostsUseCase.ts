@@ -11,7 +11,7 @@ export class SendLatestPostsUseCase {
     private readonly maxCount: number,
   ) {}
 
-  async execute(input: { target: string; count: number; chatId: number }): Promise<{ sent: number; failed: number }> {
+  async execute(input: { target: string; count: number; chatId: number; asDocument?: boolean }): Promise<{ sent: number; failed: number }> {
     const username = TikTokUsername.parse(input.target);
     const count = Math.max(1, Math.min(input.count, this.maxCount));
     const posts = sortPostsOldestFirst((await this.scanner.listLatestPosts(username, count)).slice(0, count));
@@ -19,7 +19,7 @@ export class SendLatestPostsUseCase {
     let failed = 0;
     for (const post of posts) {
       try {
-        await this.downloadMedia.execute({ url: post.url, format: 'auto', chatId: input.chatId });
+        await this.downloadMedia.execute({ url: post.url, format: 'auto', chatId: input.chatId, asDocument: input.asDocument ?? false });
         sent++;
       } catch {
         failed++;

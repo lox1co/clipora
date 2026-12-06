@@ -10,6 +10,8 @@ export interface DownloadMediaInput {
   url: string;
   format: DownloadFormat;
   chatId: number;
+  /** Enviar como documentos en lugar de foto/video/audio. */
+  asDocument?: boolean;
 }
 
 /** Descarga un enlace (TikTok, YouTube, ...) y lo envía al chat. */
@@ -35,7 +37,9 @@ export class DownloadMediaUseCase {
     }
     try {
       const fitted = await this.optimizer.fitToSize(media, this.maxUploadBytes);
-      await this.notifier.sendMedia(input.chatId, fitted, this.captions.format(fitted.metadata));
+      await this.notifier.sendMedia(input.chatId, fitted, this.captions.format(fitted.metadata), {
+        asDocument: input.asDocument ?? false,
+      });
       this.stats.increment('downloadsOk');
     } finally {
       await media.dispose();
