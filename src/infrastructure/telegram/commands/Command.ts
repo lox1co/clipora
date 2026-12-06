@@ -1,6 +1,7 @@
 import type { Context } from 'grammy';
 import { AppError } from '../../../domain/errors/AppError.js';
 import type { ILogger } from '../../../domain/ports/ILogger.js';
+import { esc } from '../format.js';
 
 export interface ICommand {
   /** Nombre(s) del comando sin barra. El primero es el principal. */
@@ -32,7 +33,8 @@ export abstract class BaseCommand implements ICommand {
   }
 
   protected async replyUsage(ctx: Context): Promise<void> {
-    await this.replyHtml(ctx, `ℹ️ Uso: <code>/${this.names[0]} ${this.usage}</code>\n${this.description}`);
+    await this.replyHtml(ctx, `ℹ️ Uso: <code>/${this.names[0]} ${esc(this.usage)}</code>
+${esc(this.description)}`);
   }
 
   /** Muestra un mensaje de estado mientras dura `work` y lo reemplaza por el error si falla. */
