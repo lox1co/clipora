@@ -49,7 +49,7 @@ Node.js 24 · TypeScript · grammY · yt-dlp · gallery-dl · ffmpeg · PostgreS
 
 ### Fotos animadas (Live Photos)
 
-En los slideshows, yt-dlp y gallery-dl solo obtienen la imagen fija. Para enviar las fotos animadas como MP4 el bot usa la API pública de [tikwm](https://www.tikwm.com) (): el álbum mezcla videos y fotos en su orden original, seguido de la música. Esa API recibe el enlace del post; si prefieres no usarla, deja  vacío y se usará gallery-dl (solo imágenes fijas).
+En los slideshows, yt-dlp y gallery-dl solo obtienen la imagen fija. Para enviar las fotos animadas como MP4 el bot usa la API pública de [tikwm](https://www.tikwm.com) (`TIKWM_API_URL`): el álbum mezcla videos y fotos en su orden original, seguido de la música. Esa API recibe el enlace del post; si prefieres no usarla, deja `TIKWM_API_URL` vacío y se usará gallery-dl (solo imágenes fijas).
 
 ### Archivos de más de 50 MB
 
