@@ -20,6 +20,7 @@ services:
       YTDLP_COOKIES_PATH: ${YTDLP_COOKIES_PATH:-}
       YTDLP_EXTRA_ARGS: ${YTDLP_EXTRA_ARGS:-}
       PROXY_URL: ${PROXY_URL:-}
+      TIKWM_API_URL: ${TIKWM_API_URL:-https://www.tikwm.com/api/}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     depends_on:
       postgres:

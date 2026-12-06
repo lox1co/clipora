@@ -50,6 +50,8 @@ const EnvSchema = z.object({
   PROXY_URL: optional,
   /** Argumentos extra para yt-dlp, separados por espacios (p. ej. "--impersonate chrome"). */
   YTDLP_EXTRA_ARGS: optional,
+  /** API de tikwm para slideshows con fotos animadas. Vacío = desactivado. */
+  TIKWM_API_URL: z.string().default('https://www.tikwm.com/api/'),
   DOWNLOAD_TIMEOUT_SEC: z.coerce.number().int().positive().default(300),
 
   TEMP_DIR: z.string().default(path.join(os.tmpdir(), 'tikdl')),

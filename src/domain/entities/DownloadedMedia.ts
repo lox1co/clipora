@@ -1,3 +1,4 @@
+/** images = slideshow: fotos y/o videos cortos de fotos animadas (Live Photos). */
 export type MediaKind = 'video' | 'images' | 'audio';
 
 export interface MediaMetadata {
@@ -9,7 +10,7 @@ export interface MediaMetadata {
 
 export interface DownloadedMediaProps {
   kind: MediaKind;
-  /** Archivo(s) principales: 1 video, N imágenes o 1 audio. */
+  /** Archivo(s) principales: 1 video, N slides (jpg/mp4) o 1 audio. */
   files: string[];
   /** Audio de acompañamiento (p. ej. la música de un slideshow). */
   audioFile?: string | null;

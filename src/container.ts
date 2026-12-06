@@ -12,6 +12,7 @@ import type { ILogger } from './domain/ports/ILogger.js';
 import { CompositeDownloader } from './infrastructure/downloaders/CompositeDownloader.js';
 import { GalleryDlDownloader } from './infrastructure/downloaders/GalleryDlDownloader.js';
 import { splitArgs, type ToolOptions } from './infrastructure/downloaders/ToolOptions.js';
+import { TikwmDownloader } from './infrastructure/downloaders/TikwmDownloader.js';
 import { YtDlpDownloader } from './infrastructure/downloaders/YtDlpDownloader.js';
 import { TempStorage } from './infrastructure/fs/TempStorage.js';
 import { HealthServer } from './infrastructure/http/HealthServer.js';
@@ -88,9 +89,13 @@ export class Container {
     const sentPosts = new PgSentPostRepository(this.db);
 
     // --- Adaptadores
+    // Orden: yt-dlp (videos) → tikwm (slideshows con Live Photos) → gallery-dl (respaldo de fotos).
     const downloader = new CompositeDownloader(
       [
         new YtDlpDownloader(runner, this.storage, { ...ytdlpOpts, ffmpegPath: env.FFMPEG_PATH, preferredMaxMb: env.MAX_UPLOAD_MB }),
+        ...(env.TIKWM_API_URL.trim()
+          ? [new TikwmDownloader(this.storage, { apiUrl: env.TIKWM_API_URL.trim(), timeoutMs: 60_000 }, logger.child({ module: 'tikwm' }))]
+          : []),
         new GalleryDlDownloader(runner, this.storage, { ...ytdlpOpts, binary: env.GALLERYDL_PATH }),
       ],
       logger.child({ module: 'downloader' }),
