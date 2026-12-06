@@ -48,6 +48,8 @@ const EnvSchema = z.object({
   YTDLP_AUTO_UPDATE: bool,
   YTDLP_COOKIES_PATH: optional,
   PROXY_URL: optional,
+  /** Argumentos extra para yt-dlp, separados por espacios (p. ej. "--impersonate chrome"). */
+  YTDLP_EXTRA_ARGS: optional,
   DOWNLOAD_TIMEOUT_SEC: z.coerce.number().int().positive().default(300),
 
   TEMP_DIR: z.string().default(path.join(os.tmpdir(), 'tikdl')),
