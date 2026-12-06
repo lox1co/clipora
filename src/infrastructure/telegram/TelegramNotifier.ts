@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { GrammyError, InputFile, InputMediaBuilder, type Api } from 'grammy';
 import type { InputMediaDocument, InputMediaPhoto, InputMediaVideo } from 'grammy/types';
 import type { DownloadedMedia } from '../../domain/entities/DownloadedMedia.js';
@@ -6,10 +7,18 @@ import type { INotifier } from '../../domain/ports/INotifier.js';
 import { isVideoFile } from '../fs/fileTypes.js';
 
 const ALBUM_MAX = 10;
+const ORIGINALS_CAPTION = '📎 Imágenes en calidad original';
 
 /** Adaptador de INotifier sobre la Bot API de Telegram. */
 export class TelegramNotifier implements INotifier {
-  constructor(private readonly api: Api) {}
+  /**
+   * @param sendOriginals En slideshows, envía además las imágenes como documentos:
+   *   Telegram recomprime las fotos (~2560px, JPEG) pero no los documentos.
+   */
+  constructor(
+    private readonly api: Api,
+    private readonly sendOriginals = true,
+  ) {}
 
   async sendText(chatId: number, text: string): Promise<void> {
     await this.guard(chatId, () => this.api.sendMessage(chatId, text, { parse_mode: 'HTML' }));
@@ -31,6 +40,7 @@ export class TelegramNotifier implements INotifier {
           break;
         case 'images':
           await this.sendSlides(chatId, media.files, caption);
+          if (this.sendOriginals && media.originals.length > 0) await this.sendOriginalFiles(chatId, media.originals);
           if (media.audioFile) {
             await this.api.sendAudio(chatId, new InputFile(media.audioFile), {
               performer: media.metadata.author ?? undefined,
@@ -69,6 +79,24 @@ export class TelegramNotifier implements INotifier {
         );
         await this.api.sendMediaGroup(chatId, docs);
       }
+    }
+  }
+
+  /** Imágenes como documentos = calidad original, sin recompresión de Telegram. */
+  private async sendOriginalFiles(chatId: number, files: readonly string[]): Promise<void> {
+    const name = (i: number): string => `foto_${String(i + 1).padStart(2, '0')}${path.extname(files[i]!) || '.jpg'}`;
+    for (let i = 0; i < files.length; i += ALBUM_MAX) {
+      const chunk = files.slice(i, i + ALBUM_MAX);
+      const isLast = i + ALBUM_MAX >= files.length;
+      if (chunk.length === 1) {
+        await this.api.sendDocument(chatId, new InputFile(chunk[0]!, name(i)), isLast ? { caption: ORIGINALS_CAPTION } : {});
+        continue;
+      }
+      // En los álbumes de documentos el caption se muestra bajo el último elemento.
+      const docs: InputMediaDocument[] = chunk.map((f, idx) =>
+        InputMediaBuilder.document(new InputFile(f, name(i + idx)), isLast && idx === chunk.length - 1 ? { caption: ORIGINALS_CAPTION } : {}),
+      );
+      await this.api.sendMediaGroup(chatId, docs);
     }
   }
 

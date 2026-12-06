@@ -118,7 +118,7 @@ export class Container {
     // El bot se crea antes que el notifier porque este usa su API.
     this.bot = new TelegramBot(env.BOT_TOKEN, env.TELEGRAM_API_ROOT, { auth, registry, queue: this.queue, logger });
     const api = this.bot.bot.api;
-    const notifier = new TelegramNotifier(api);
+    const notifier = new TelegramNotifier(api, env.SLIDESHOW_ORIGINALS);
     const targets = new ChatTargetResolver(api);
 
     // --- Casos de uso

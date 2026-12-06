@@ -52,6 +52,8 @@ const EnvSchema = z.object({
   YTDLP_EXTRA_ARGS: optional,
   /** API de tikwm para slideshows con fotos animadas. Vacío = desactivado. */
   TIKWM_API_URL: z.string().default('https://www.tikwm.com/api/'),
+  /** En slideshows, envía también las imágenes como documentos (calidad original). */
+  SLIDESHOW_ORIGINALS: bool,
   DOWNLOAD_TIMEOUT_SEC: z.coerce.number().int().positive().default(300),
 
   TEMP_DIR: z.string().default(path.join(os.tmpdir(), 'tikdl')),
