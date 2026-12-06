@@ -1,6 +1,7 @@
 import type { DownloadedMedia } from '../../domain/entities/DownloadedMedia.js';
 import { sortPostsOldestFirst, type MediaPost } from '../../domain/entities/MediaPost.js';
 import { TikTokAccount } from '../../domain/entities/TikTokAccount.js';
+import { ChatUnreachableError } from '../../domain/errors/AppError.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { IMediaDownloader } from '../../domain/ports/IMediaDownloader.js';
 import type { IMediaOptimizer } from '../../domain/ports/IMediaOptimizer.js';
@@ -111,7 +112,13 @@ export class CheckNewPostsUseCase {
       try {
         await send(chatId);
       } catch (err) {
-        this.logger.error('Failed to deliver to chat', { chatId, error: String(err) });
+        if (err instanceof ChatUnreachableError) {
+          // El bot fue expulsado o el chat ya no existe: limpiamos sus watchers.
+          const removed = await this.subscriptions.removeAllForChat(chatId);
+          this.logger.warn('Chat unreachable, subscriptions removed', { chatId, removed });
+        } else {
+          this.logger.error('Failed to deliver to chat', { chatId, error: String(err) });
+        }
       }
     }
   }

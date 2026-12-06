@@ -58,3 +58,11 @@ export class ExternalProcessError extends Error {
     this.name = 'ExternalProcessError';
   }
 }
+
+/** El bot ya no puede escribir en el chat (expulsado, bloqueado o chat inexistente). */
+export class ChatUnreachableError extends AppError {
+  public readonly code = 'CHAT_UNREACHABLE';
+  constructor(public readonly chatId: number, options?: { cause?: unknown }) {
+    super(`Chat ${chatId} is unreachable`, '❌ No puedo escribir en ese chat. ¿Me añadiste como administrador?', options);
+  }
+}
