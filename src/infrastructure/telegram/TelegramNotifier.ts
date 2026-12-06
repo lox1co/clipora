@@ -1,8 +1,9 @@
 import { GrammyError, InputFile, InputMediaBuilder, type Api } from 'grammy';
-import type { InputMediaDocument, InputMediaPhoto } from 'grammy/types';
+import type { InputMediaDocument, InputMediaPhoto, InputMediaVideo } from 'grammy/types';
 import type { DownloadedMedia } from '../../domain/entities/DownloadedMedia.js';
 import { ChatUnreachableError } from '../../domain/errors/AppError.js';
 import type { INotifier } from '../../domain/ports/INotifier.js';
+import { isVideoFile } from '../fs/fileTypes.js';
 
 const ALBUM_MAX = 10;
 
@@ -29,7 +30,7 @@ export class TelegramNotifier implements INotifier {
           });
           break;
         case 'images':
-          await this.sendImages(chatId, media.files, caption);
+          await this.sendSlides(chatId, media.files, caption);
           if (media.audioFile) {
             await this.api.sendAudio(chatId, new InputFile(media.audioFile), {
               performer: media.metadata.author ?? undefined,
@@ -41,22 +42,28 @@ export class TelegramNotifier implements INotifier {
     });
   }
 
-  private async sendImages(chatId: number, files: readonly string[], caption?: string): Promise<void> {
+  /** Slideshow: fotos y videos (Live Photos) mezclados en álbumes de hasta 10, en su orden. */
+  private async sendSlides(chatId: number, files: readonly string[], caption?: string): Promise<void> {
     for (let i = 0; i < files.length; i += ALBUM_MAX) {
       const chunk = files.slice(i, i + ALBUM_MAX);
       const withCaption = i === 0 && caption ? { caption, parse_mode: 'HTML' as const } : {};
       if (chunk.length === 1) {
-        await this.sendSingleImage(chatId, chunk[0]!, withCaption);
+        const only = chunk[0]!;
+        if (isVideoFile(only)) await this.api.sendVideo(chatId, new InputFile(only), { ...withCaption, supports_streaming: true });
+        else await this.sendSingleImage(chatId, only, withCaption);
         continue;
       }
       try {
-        const album: InputMediaPhoto[] = chunk.map((f, idx) =>
-          InputMediaBuilder.photo(new InputFile(f), idx === 0 ? withCaption : {}),
-        );
+        const album: Array<InputMediaPhoto | InputMediaVideo> = chunk.map((f, idx) => {
+          const opts = idx === 0 ? withCaption : {};
+          return isVideoFile(f)
+            ? InputMediaBuilder.video(new InputFile(f), { ...opts, supports_streaming: true })
+            : InputMediaBuilder.photo(new InputFile(f), opts);
+        });
         await this.api.sendMediaGroup(chatId, album);
       } catch (err) {
         if (isUnreachable(err)) throw err;
-        // Fotos demasiado grandes / formato no soportado como foto → como documentos.
+        // Fotos demasiado grandes / formato no soportado → como documentos.
         const docs: InputMediaDocument[] = chunk.map((f, idx) =>
           InputMediaBuilder.document(new InputFile(f), idx === 0 ? withCaption : {}),
         );
