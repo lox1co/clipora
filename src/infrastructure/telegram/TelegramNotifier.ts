@@ -3,7 +3,7 @@ import { GrammyError, InputFile, InputMediaBuilder, type Api } from 'grammy';
 import type { InputMediaDocument, InputMediaPhoto, InputMediaVideo } from 'grammy/types';
 import type { DownloadedMedia } from '../../domain/entities/DownloadedMedia.js';
 import { ChatUnreachableError } from '../../domain/errors/AppError.js';
-import type { INotifier } from '../../domain/ports/INotifier.js';
+import type { INotifier, SendMediaOptions } from '../../domain/ports/INotifier.js';
 import { isVideoFile } from '../fs/fileTypes.js';
 
 const ALBUM_MAX = 10;
@@ -24,8 +24,9 @@ export class TelegramNotifier implements INotifier {
     await this.guard(chatId, () => this.api.sendMessage(chatId, text, { parse_mode: 'HTML' }));
   }
 
-  async sendMedia(chatId: number, media: DownloadedMedia, caption?: string): Promise<void> {
+  async sendMedia(chatId: number, media: DownloadedMedia, caption?: string, options: SendMediaOptions = {}): Promise<void> {
     await this.guard(chatId, async () => {
+      if (options.asDocument) return this.sendAsDocuments(chatId, media, caption);
       const opts = caption ? { caption, parse_mode: 'HTML' as const } : {};
       switch (media.kind) {
         case 'video':
@@ -79,6 +80,29 @@ export class TelegramNotifier implements INotifier {
         );
         await this.api.sendMediaGroup(chatId, docs);
       }
+    }
+  }
+
+  /**
+   * Modo documento: todos los archivos tal cual. En slideshows incluye, por cada
+   * slide, el MP4 de la foto animada (si lo hay) y su imagen fija original.
+   */
+  private async sendAsDocuments(chatId: number, media: DownloadedMedia, caption?: string): Promise<void> {
+    const files = [...new Set([...media.files, ...media.originals])].sort((a, b) =>
+      path.basename(a).localeCompare(path.basename(b), undefined, { numeric: true }),
+    );
+    if (media.audioFile) files.push(media.audioFile);
+    for (let i = 0; i < files.length; i += ALBUM_MAX) {
+      const chunk = files.slice(i, i + ALBUM_MAX);
+      const withCaption = i === 0 && caption ? { caption, parse_mode: 'HTML' as const } : {};
+      if (chunk.length === 1) {
+        await this.api.sendDocument(chatId, new InputFile(chunk[0]!, path.basename(chunk[0]!)), withCaption);
+        continue;
+      }
+      await this.api.sendMediaGroup(
+        chatId,
+        chunk.map((f, idx) => InputMediaBuilder.document(new InputFile(f, path.basename(f)), idx === 0 ? withCaption : {})),
+      );
     }
   }
 
