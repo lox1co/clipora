@@ -43,6 +43,10 @@ Node.js 24 · TypeScript · grammY · yt-dlp · gallery-dl · ffmpeg · PostgreS
 - Desde tu chat privado con el bot: `/news usuario @micanal` (o el `chat_id` numérico `-100…`).
 - Alternativa: añade el id del canal a `ALLOWED_CHAT_IDS` y ejecuta `/news usuario` dentro del propio canal.
 
+### Cuentas privadas
+
+Las cuentas privadas de TikTok solo muestran sus videos a sus seguidores, así que `/news`, `/latest` e `/info` responden que la cuenta es privada. Para vigilarlas, configura `YTDLP_COOKIES_PATH` con las cookies de una cuenta de TikTok que **siga** a esa cuenta.
+
 ### Si TikTok/YouTube bloquean la IP del servidor
 
 - Exporta tus cookies en formato Netscape (`cookies.txt`), móntalas en Coolify como *File Mount* (p. ej. `/app/cookies.txt`) y define `YTDLP_COOKIES_PATH=/app/cookies.txt`.
