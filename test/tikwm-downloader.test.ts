@@ -38,6 +38,7 @@ describe('TikwmDownloader', () => {
     try {
       expect(media.kind).toBe('images');
       expect(media.files.map((f) => path.basename(f))).toEqual(['slide_01.mp4', 'slide_02.jpg', 'slide_03.mp4']);
+      expect(media.originals.map((f) => path.basename(f))).toEqual(['slide_01.jpg', 'slide_02.jpg', 'slide_03.jpg']);
       expect(media.audioFile).toMatch(/music\.mp3$/);
       expect(media.metadata).toMatchObject({ title: 'hola', author: 'Lore' });
     } finally {

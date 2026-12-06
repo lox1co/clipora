@@ -92,7 +92,7 @@ export class YtDlpDownloader implements IMediaDownloader {
     const images = files.filter(isImageFile);
     if (images.length > 0) {
       const audio = files.find(isAudioFile) ?? null;
-      return new DownloadedMedia({ kind: 'images', files: images, audioFile: audio, metadata, dispose });
+      return new DownloadedMedia({ kind: 'images', files: images, originals: images, audioFile: audio, metadata, dispose });
     }
     // Ej.: slideshow de TikTok del que yt-dlp solo bajó la música → que otra estrategia lo intente.
     throw new DownloadError('yt-dlp produced no video/image files');

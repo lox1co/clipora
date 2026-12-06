@@ -14,6 +14,8 @@ export interface DownloadedMediaProps {
   files: string[];
   /** Audio de acompañamiento (p. ej. la música de un slideshow). */
   audioFile?: string | null;
+  /** Imágenes fijas en calidad original (slideshows), para enviarlas sin recompresión. */
+  originals?: string[];
   metadata: MediaMetadata;
   /** Libera los archivos temporales. Idempotente. */
   dispose: () => Promise<void>;
@@ -32,6 +34,7 @@ export class DownloadedMedia implements AsyncDisposable {
   get primaryFile(): string { return this.props.files[0]!; }
   get audioFile(): string | null { return this.props.audioFile ?? null; }
   get metadata(): MediaMetadata { return this.props.metadata; }
+  get originals(): readonly string[] { return this.props.originals ?? []; }
 
   /** Crea una copia reemplazando archivos (p. ej. tras recomprimir) y conservando dispose. */
   withFiles(files: string[]): DownloadedMedia {

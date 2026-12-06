@@ -39,6 +39,7 @@ export class GalleryDlDownloader implements IMediaDownloader {
         return new DownloadedMedia({
           kind: 'images',
           files: images,
+          originals: images,
           audioFile: all.find(isAudioFile) ?? null,
           metadata,
           dispose,

@@ -61,7 +61,7 @@ export class TikwmDownloader implements IMediaDownloader {
     const live = post.live_images ?? [];
     const dir = await this.storage.create('tikwm-');
     try {
-      const files = await Promise.all(
+      const slides = await Promise.all(
         images.map((imageUrl, i) => this.downloadSlide(dir.path, i, imageUrl, live[i])),
       );
       const audioFile = post.music
@@ -69,7 +69,8 @@ export class TikwmDownloader implements IMediaDownloader {
         : null;
       return new DownloadedMedia({
         kind: 'images',
-        files,
+        files: slides.map((s) => s.display),
+        originals: slides.map((s) => s.still),
         audioFile,
         metadata: {
           title: post.title?.trim() || null,
@@ -85,17 +86,27 @@ export class TikwmDownloader implements IMediaDownloader {
     }
   }
 
-  /** Prefiere el MP4 de la Live Photo; si falla, cae a la imagen fija. */
-  private async downloadSlide(dir: string, index: number, imageUrl: string, liveUrl: string | undefined): Promise<string> {
+  /**
+   * Descarga siempre la imagen fija en calidad original y, si es una foto
+   * animada, también su MP4 (que será lo que se muestre en la vista previa).
+   */
+  private async downloadSlide(
+    dir: string,
+    index: number,
+    imageUrl: string,
+    liveUrl: string | undefined,
+  ): Promise<{ display: string; still: string }> {
     const base = path.join(dir, `slide_${String(index + 1).padStart(2, '0')}`);
-    if (liveUrl) {
-      try {
-        return await this.save(liveUrl, `${base}.mp4`);
-      } catch (err) {
-        this.logger.warn('Live photo download failed, using still image', { index, error: String(err) });
-      }
-    }
-    return this.save(imageUrl, `${base}.jpg`);
+    const [still, video] = await Promise.all([
+      this.save(imageUrl, `${base}.jpg`),
+      liveUrl
+        ? this.save(liveUrl, `${base}.mp4`).catch((err: unknown) => {
+            this.logger.warn('Live photo download failed, using still image', { index, error: String(err) });
+            return null;
+          })
+        : Promise.resolve(null),
+    ]);
+    return { display: video ?? still, still };
   }
 
   private async fetchPost(url: string, retried = false): Promise<TikwmPost> {
