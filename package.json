@@ -1,5 +1,5 @@
 {
-  "name": "tikdl",
+  "name": "clipora",
   "version": "1.0.0",
   "description": "Bot de Telegram para descargar TikToks (videos e imágenes), audio de YouTube y vigilar cuentas de TikTok.",
   "type": "module",
