@@ -47,6 +47,10 @@ Node.js 24 · TypeScript · grammY · yt-dlp · gallery-dl · ffmpeg · PostgreS
 - O usa `PROXY_URL` (http/socks5) y/o `YTDLP_EXTRA_ARGS="--impersonate chrome"`.
 - yt-dlp se actualiza solo en cada arranque (`YTDLP_AUTO_UPDATE=true`): si algo deja de funcionar, reinicia el servicio.
 
+### Fotos animadas (Live Photos)
+
+En los slideshows, yt-dlp y gallery-dl solo obtienen la imagen fija. Para enviar las fotos animadas como MP4 el bot usa la API pública de [tikwm](https://www.tikwm.com) (): el álbum mezcla videos y fotos en su orden original, seguido de la música. Esa API recibe el enlace del post; si prefieres no usarla, deja  vacío y se usará gallery-dl (solo imágenes fijas).
+
 ### Archivos de más de 50 MB
 
 La Bot API oficial limita las subidas a 50 MB. El bot intenta elegir un formato menor y, si hace falta, recomprime con ffmpeg. Para subir hasta 2 GB, despliega un [Local Bot API Server](https://github.com/tdlib/telegram-bot-api) y configura `TELEGRAM_API_ROOT` y `MAX_UPLOAD_MB=2000`.
