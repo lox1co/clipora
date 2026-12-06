@@ -1,0 +1,44 @@
+# Listo para Coolify (recurso "Docker Compose"). Las variables ${...} aparecen en la UI de Coolify.
+# SERVICE_PASSWORD_POSTGRES lo genera Coolify automáticamente.
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:?BOT_TOKEN es obligatorio}
+      ADMIN_IDS: ${ADMIN_IDS:?ADMIN_IDS es obligatorio}
+      ALLOWED_CHAT_IDS: ${ALLOWED_CHAT_IDS:-}
+      DATABASE_URL: postgres://tikdl:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/tikdl
+      POLL_INTERVAL_MIN: ${POLL_INTERVAL_MIN:-10}
+      WATCH_CONCURRENCY: ${WATCH_CONCURRENCY:-3}
+      DOWNLOAD_CONCURRENCY: ${DOWNLOAD_CONCURRENCY:-2}
+      SCAN_DEPTH: ${SCAN_DEPTH:-10}
+      MAX_NEW_PER_CHECK: ${MAX_NEW_PER_CHECK:-5}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+      TELEGRAM_API_ROOT: ${TELEGRAM_API_ROOT:-}
+      YTDLP_AUTO_UPDATE: ${YTDLP_AUTO_UPDATE:-true}
+      YTDLP_COOKIES_PATH: ${YTDLP_COOKIES_PATH:-}
+      YTDLP_EXTRA_ARGS: ${YTDLP_EXTRA_ARGS:-}
+      PROXY_URL: ${PROXY_URL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tikdl
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: tikdl
+    volumes:
+      - tikdl-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tikdl -d tikdl"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  tikdl-postgres:
